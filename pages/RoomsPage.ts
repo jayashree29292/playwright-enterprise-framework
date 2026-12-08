@@ -15,6 +15,7 @@ export class RoomsPage {
   }
 
   async getRoomCount() {
+    await this.roomCards.first().waitFor({ state: 'visible' });
     return this.roomCards.count();
   }
 
