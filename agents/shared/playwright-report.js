@@ -22,11 +22,22 @@ function walk(suite, file, trail, out) {
 // Reads a Playwright json report and returns one entry per test with all its results
 function loadSpecs(reportPath) {
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  const out = [];
+  const all = [];
   for (const suite of report.suites || []) {
-    walk(suite, suite.file, [], out);
+    walk(suite, suite.file, [], all);
   }
-  return out;
+
+  // With --repeat-each the same test can appear more than once. Merge them so every run counts.
+  const merged = new Map();
+  for (const spec of all) {
+    const key = spec.file + '::' + spec.title;
+    if (merged.has(key)) {
+      merged.get(key).results.push(...spec.results);
+    } else {
+      merged.set(key, { ...spec, results: [...spec.results] });
+    }
+  }
+  return [...merged.values()];
 }
 
 module.exports = { loadSpecs, stripAnsi };

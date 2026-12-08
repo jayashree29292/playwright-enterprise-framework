@@ -1,0 +1,54 @@
+name: Agent ticket to test
+
+on:
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: Ticket text file to read
+        required: true
+        default: requirements/HB-101.txt
+
+jobs:
+  generate-and-run:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Install Playwright browsers
+      run: npx playwright install --with-deps chromium
+
+    - name: Agent writes the test from the ticket
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        TICKET: ${{ inputs.ticket }}
+      run: node agents/req-to-test/generate.js "$TICKET"
+
+    - name: Run the generated tests
+      run: npx playwright test tests/generated --reporter=list,html
+
+    - name: Upload HTML report
+      uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: agent-test-report
+        path: playwright-report/
+        retention-days: 30
+
+    - name: Upload the generated test for human review
+      uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: generated-spec
+        path: tests/generated/
+        retention-days: 30

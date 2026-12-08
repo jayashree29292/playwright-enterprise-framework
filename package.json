@@ -1,17 +1,24 @@
 {
   "name": "playwright-enterprise-framework",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Playwright and TypeScript test framework for a hotel booking app, with small QA agents",
   "scripts": {
     "test": "npx playwright test",
     "test:smoke": "npx playwright test --grep @smoke",
     "test:regression": "npx playwright test --grep @regression",
     "test:ui": "npx playwright test --ui",
-    "test:report": "npx playwright show-report"
+    "test:report": "npx playwright show-report",
+    "test:repeat": "PLAYWRIGHT_JSON_OUTPUT_NAME=agent-reports/results.json playwright test tests/ui --repeat-each=3 --reporter=json,list",
+    "agent:flaky": "node agents/flaky-analysis/analyse.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "playwright",
+    "typescript",
+    "test-automation",
+    "page-object-model",
+    "github-actions"
+  ],
+  "author": "Jayashree Ramamurthy",
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.61.1",

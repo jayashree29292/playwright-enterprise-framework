@@ -1,0 +1,15 @@
+Key: HB-101
+Type: Story
+Summary: Guests can compare room prices on the home page
+Priority: Medium
+
+Description:
+As a guest I want to see the price of each room on the home page so that I can pick the one that fits my budget.
+
+Acceptance criteria:
+AC1: Each of the three rooms (Single, Double and Suite) shows a price.
+AC2: The Single room costs less than the Double room and the Double room costs less than the Suite.
+AC3: Each room has a Book now link that is enabled.
+
+Notes:
+Expected prices live in utils/testData.ts. The admin area is out of scope.

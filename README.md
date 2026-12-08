@@ -1,44 +1,37 @@
-# playwright-hotel-booking-framework
+# playwright-enterprise-framework
 
 ![CI](https://github.com/jayashree29292/playwright-enterprise-framework/actions/workflows/playwright.yml/badge.svg)
 
-I built this to get hands-on with Playwright. I've been working with Cypress for the past few years and wanted to build something from scratch in Playwright + TypeScript to understand the framework deeply.
+I built this to get hands-on with Playwright. I have worked with Cypress for the past few years, so I wanted to build a framework from scratch in Playwright and TypeScript and understand it properly.
 
-The app under test is the [Restful Booker Platform](https://automationintesting.online) — a hotel booking app built specifically for automation practice. It has a real UI and a REST API which made it a good fit for what I wanted to build.
-
----
-
-## What I built
-
-Started with the foundation — project structure, config, and a Page Object for the admin login page. The idea was to keep locators out of test files completely. Tests should read like plain English, not CSS selectors.
-
-From there I added a custom logger so every step prints structured output to the console. Sounds small but it makes a real difference when you're debugging a failure at 3am and don't know which layer broke.
-
-CI/CD is wired up via GitHub Actions — every push triggers a run, HTML report gets uploaded as an artifact, and if something fails the trace files come along too.
+The app under test is the [Restful Booker Platform](https://automationintesting.online), a hotel booking app made for automation practice. It has a real UI and a REST API. Its data resets every 10 minutes, so tests cannot rely on leftover data.
 
 ---
 
-## Stack
+## What is in it
 
-- Playwright + TypeScript
-- GitHub Actions
-- Node.js
+- **Page objects** for the admin login and the rooms page. Most locators live there, not in the tests.
+- **Fixtures** in `fixtures/index.ts` give every test a ready made `loginPage` and `roomsPage`.
+- **Test data** in one file, `utils/testData.ts`, so a change is made once.
+- **Logger** that prints structured steps to the console. It helps when a run fails in CI and you need to know which layer broke.
+- **Tags** `@smoke` and `@regression`, with npm scripts to run each.
+- **CI** on GitHub Actions for every push and pull request. The HTML report is uploaded on every run and traces are uploaded when a run fails.
+
+Right now there are 9 UI tests: 3 for admin login and 6 for the rooms page.
 
 ---
 
 ## Structure
 
 ```
-playwright-enterprise-framework/
-├── .github/workflows/playwright.yml   # CI/CD
-├── pages/
-│   └── LoginPage.ts                   # POM — admin login
-├── tests/
-│   └── ui/
-│       └── login.spec.ts              # login scenarios
-├── utils/
-│   └── logger.ts                      # structured logging
-└── playwright.config.ts
+.github/workflows/   CI pipeline
+agents/              small QA agents, each with its own rules.md
+docs/examples/       sample output from the agents
+fixtures/            custom fixtures
+pages/               page objects
+tests/ui/            UI tests
+utils/               logger and test data
+playwright.config.ts
 ```
 
 ---
@@ -54,33 +47,37 @@ npx playwright install
 
 Run all tests:
 ```bash
-npx playwright test
+npm test
 ```
 
-Watch it in the browser:
+Run by tag:
 ```bash
-npx playwright test --headed
+npm run test:smoke
+npm run test:regression
 ```
 
 Open the report:
 ```bash
-npx playwright show-report
+npm run test:report
 ```
 
 ---
 
-## What's working right now
+## Agents (in progress)
 
-- Admin login — valid credentials, invalid credentials, empty fields
-- Page Object Model with zero locators in test files
-- Custom logger with structured step-by-step console output
-- Screenshots and video captured on failure
-- Trace files recorded on retry for debugging
-- GitHub Actions pipeline running on every push
-- 
+I am building small QA agents that help with the slow parts of testing. Each one has a rules file that I write, and I review everything it produces.
+
+**Flaky test analyser (built).** It reruns the UI tests a few times, counts passes per test and labels each one stable, flaky or always failing. There is also a step that asks a model to explain the likely causes. That step is wired in but stays off until a model is connected. A sample of the output is in `docs/examples`.
+
+```bash
+npm run test:repeat
+npm run agent:flaky
+```
+
+Next up: requirement review, ticket to test and failure analysis.
 
 ---
 
-## What's coming next
+## What is coming next
 
-I'm actively building this out — API tests against the Restful Booker API are next, followed by an integration test that creates a booking via API and validates it in the UI. After that — fixtures, mobile viewport and multi-browser.
+API tests against the Restful Booker API, then an integration test that creates a booking through the API and checks it in the UI.
